@@ -8,6 +8,8 @@ A Claude-compatible `SKILL.md` for diagnosing Google Workspace and Gmail email-d
 - Google bulk-sender requirements and RFC 8058 one-click unsubscribe
 - Bounce-rate and deliverability remediation playbooks
 - Safety rails for DNS changes, credentials, privacy, and DMARC enforcement
+- A hard-limit versus operating-heuristic distinction for cold-outreach send rates
+- Permission-based email marketing, list hygiene, segmentation, and measurement guidance
 
 ## Install for Claude Code
 
@@ -47,7 +49,7 @@ Postmaster Tools data applies to messages sent to personal Gmail accounts, not a
 
 ## Last research pass
 
-2026-08-20. Recheck Google sender guidelines, Postmaster Tools dashboards, and API documentation before relying on thresholds or endpoints in future operational work.
+2026-08-20. Recheck Google sender guidelines, Postmaster Tools dashboards, API documentation, and provider policies before relying on thresholds or endpoints in future operational work.
 
 ## License
 

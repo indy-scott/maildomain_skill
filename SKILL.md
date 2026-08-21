@@ -5,7 +5,7 @@ description: >-
   bounce and spam signals, authentication, and Postmaster Tools data. Use when
   email delivery drops, bounces rise, Gmail messages go to spam, a sending
   domain is being configured, or a user asks about Google sender requirements.
-version: 1.0.0
+version: 1.1.0
 license: MIT
 compatibility: Claude Code, Claude Desktop, Claude Cowork, Codex, Hermes, Windsurf, OpenCode
 metadata:
@@ -18,6 +18,9 @@ metadata:
     - https://support.google.com/a/answer/9981691
     - https://developers.google.com/gmail/postmaster
     - https://developers.google.com/gmail/postmaster/reference/rest
+    - https://support.google.com/a/answer/166852
+    - https://support.google.com/mail/answer/14668346
+    - https://www.m3aawg.org/documents/en/m3aawg-sender-best-common-practices-version-30
 ---
 
 # Google Workspace Mail Domain Health
@@ -89,6 +92,108 @@ Collect these facts before drawing conclusions:
 Never ask the user to paste passwords, OAuth client secrets, API tokens, or
 private message contents. Ask for redacted SMTP codes, aggregate metrics, or
 screenshots with sensitive data removed.
+
+## Send-rate claims: separate limits from operating advice
+
+Do not invent or repeat a universal "safe send rate" for cold outreach. Google
+publishes account, recipient, and anti-abuse limits, but it does **not** publish
+a universal per-mailbox-per-day allowance for unsolicited cold email that
+guarantees inbox placement. Vendor articles commonly present numbers such as
+20, 30, 50, or 100 cold messages per mailbox per day as rules. Those are
+operator heuristics, not Google requirements, and they can be badly wrong for a
+particular domain, account age, audience, content, complaint profile, or
+provider path.
+
+### What is a real Google Workspace limit
+
+For paid Google Workspace accounts, Google's current documentation lists a
+rolling 24-hour daily user limit of 2,000 messages, 3,000 external recipients,
+10,000 total recipients, and 3,000 unique recipients, with lower limits for
+some account types and workflows. Per-message limits also vary by transport.
+Google says limits can change without notice, and exceeding them can prevent a
+user from sending for up to 24 hours. These are **service ceilings**, not
+recommended cold-outreach volumes and not deliverability targets.
+
+The 5,000-message threshold is a different concept: it is the Gmail personal
+account bulk-sender threshold, counted across the same primary domain, and a
+sender classified as bulk remains classified as bulk. It is not a per-user
+allowance. A domain can have serious reputation or spam problems far below
+5,000 messages per day.
+
+### How to choose an operating rate
+
+Treat send rate as an experiment constrained by recipient consent, complaint
+signals, bounce data, authentication, and receiver responses:
+
+1. Establish the sender inventory, audience source, message category, and
+   baseline metrics before increasing volume.
+2. Start with the smallest volume that produces useful evidence and only send
+   to recipients who have a defensible reason to receive the message. Do not
+   frame a low starting rate as a Google-approved number.
+3. Keep the rate steady rather than creating sharp bursts. Google specifically
+   recommends stopping briefly when rate-limit errors occur, then resuming more
+   slowly, and using exponential backoff for temporary failures.
+4. Increase one variable at a time, preferably after a stable observation
+   window. Record volume, unique recipients, provider mix, hard bounces,
+   temporary failures, blocks, complaints, replies, and Postmaster signals.
+5. Pause or reduce the affected stream when SMTP 4xx throttles, 5xx policy
+   failures, hard bounces, complaints, or reputation deteriorate. Do not try to
+   route around a reputation problem by rotating domains or spreading the same
+   unwanted campaign across more accounts.
+6. Use actual receiver evidence to set the ceiling. There is no useful send
+   rate that can compensate for poor consent, bad data, misleading content, or
+   a high complaint rate.
+
+For cold outreach specifically, distinguish **technical capacity** from
+**permission and compliance**. A mailbox may technically be able to send far
+more than is appropriate for unsolicited prospecting. Confirm applicable
+anti-spam and privacy laws, contract terms, and the recipient's reasonable
+expectations before sending. When consent is absent or unclear, the safest
+recommendation is not a higher rate, it is to improve targeting and establish a
+lawful, transparent basis for contact.
+
+Never use open-rate or reply-rate benchmarks to justify a send-rate increase.
+Open tracking is noisy, and positive results from one vendor's population do
+not establish a safe rate for another sender.
+
+## Email marketing guidance beyond Google's minimums
+
+Google's requirements are a floor for delivery to personal Gmail, not a full
+email-marketing program. For subscription and marketing email:
+
+- Use clear, affirmative, verifiable permission. Prefer confirmed or double
+  opt-in for higher-risk lists and retain the consent event, source, timestamp,
+  and disclosure shown to the subscriber.
+- Do not buy, rent, scrape, or silently repurpose lists. A technically valid
+  address is not evidence that the person wants the campaign.
+- Separate transactional, subscription, and promotional streams with distinct
+  From identities, list identifiers, and suppression logic. Do not hide a
+  promotion inside a receipt or account notification.
+- Set expectations at signup: sender identity, content type, frequency, and
+  how to change preferences. Use preference centers where multiple lists exist.
+- Process unsubscribes immediately in application logic, and meet Google's
+  48-hour requirement for relevant bulk traffic. One-click unsubscribe headers
+  do not replace a visible body link or proper suppression across the affected
+  list.
+- Suppress hard bounces immediately. Treat repeated soft bounces, inactive
+  subscribers, spam complaints, and role-account risk as list-hygiene signals,
+  not as opportunities to retry forever.
+- Segment by consent, engagement, product relationship, geography, and message
+  category. Send less frequently to disengaged subscribers, run re-engagement
+  carefully, and suppress people who remain inactive.
+- Keep the From identity, reply path, branding, links, and subject accurate.
+  Make replies work and monitor the address used for abuse or unsubscribe
+  requests.
+- Measure delivery and inbox-placement evidence separately from opens, clicks,
+  replies, conversions, and revenue. Declare each denominator and attribution
+  window.
+- Check applicable law and provider policies. Google guidance does not replace
+  CAN-SPAM, CASL, GDPR/ePrivacy, state privacy rules, or other requirements.
+
+M3AAWG's sender guidance and established ESP guidance support permission,
+list hygiene, authentication, complaint reduction, and clear unsubscribe
+mechanisms. Use those sources to supplement Google's Gmail-specific rules, not
+to turn marketing benchmarks into universal limits.
 
 ## Baseline sender requirements
 
@@ -341,6 +446,12 @@ When diagnosing, return:
 - [Set up Postmaster Tools](https://support.google.com/a/answer/9981691)
 - [Postmaster Tools API overview](https://developers.google.com/gmail/postmaster)
 - [Postmaster Tools REST reference](https://developers.google.com/gmail/postmaster/reference/rest)
+- [Gmail sending limits in Google Workspace](https://support.google.com/a/answer/166852)
+- [Postmaster Tools dashboards](https://support.google.com/mail/answer/14668346)
+- [M3AAWG Sender Best Common Practices](https://www.m3aawg.org/documents/en/m3aawg-sender-best-common-practices-version-30)
+- [Mailchimp permission guidance](https://mailchimp.com/help/the-importance-of-permission/)
+- [Mailchimp bounce guidance](https://mailchimp.com/resources/how-to-reduce-email-bounce-rates/)
+- [Yahoo Sender Best Practices](https://senders.yahooinc.com/best-practices/)
 - [Example community Claude deliverability skill](https://github.com/leadmagic/gtm-skills/blob/main/skills/analytics/deliverability-monitoring/SKILL.md)
 - [Example DNS-focused Claude plugin](https://github.com/dnsdoctor/claude-plugin)
 - [Example Postmaster Tools MCP server](https://github.com/optipub/gmail-postmaster-tools-mcp)
